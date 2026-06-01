@@ -1,0 +1,16 @@
+scenario,method,max_vio,min_vio,avg_vio,mean_regret,avg_active
+uniform,topk_free,0.0352,-0.0496,0.0135,0,8
+uniform,loss_free_sign,0.0504,-0.042,0.0159375,0.00189169,8
+uniform,loss_free_rms,0.0584,-0.0336,0.0152375,0.00179141,8
+uniform,qb_static,0.0016,-0.0104,0.0008875,0.000616935,8
+uniform,qb_dynamic,0.0196,-0.0252,0.0077125,0.000586508,8
+expert_biased,topk_free,5.39,-1,1.22586,0,8
+expert_biased,loss_free_sign,0.048,-0.0488,0.0194375,9.23561,8
+expert_biased,loss_free_rms,0.0432,-0.0472,0.016125,9.28725,8
+expert_biased,qb_static,0.0016,-0.0076,0.0012125,9.26937,8
+expert_biased,qb_dynamic,0.0192,-0.0252,0.007625,9.26578,8
+first_layer_extreme,topk_free,7,-1,1.66496,0,8
+first_layer_extreme,loss_free_sign,0.0636,-1,0.0357375,40.6308,8
+first_layer_extreme,loss_free_rms,0.0432,-0.0468,0.01605,43.1223,8
+first_layer_extreme,qb_static,0.0016,-0.0088,0.0011625,43.1049,8
+first_layer_extreme,qb_dynamic,0.0192,-0.0252,0.007625,43.0864,8

@@ -1,0 +1,247 @@
+{
+  "named": {
+    "free": {
+      "global_vio": 0.2420654296875,
+      "seq_vio_mean": 6.8485107421875,
+      "seq_vio_p95": 7.0,
+      "regret": 0.0,
+      "avg_active": 8.0
+    },
+    "global_qb": {
+      "global_vio": 0.068603515625,
+      "seq_vio_mean": 6.8421630859375,
+      "seq_vio_p95": 7.0,
+      "regret": 0.0036282976479196094,
+      "avg_active": 8.0
+    },
+    "perseq_qb(oracle)": {
+      "global_vio": 0.0465087890625,
+      "seq_vio_mean": 1.4254150390625,
+      "seq_vio_p95": 2.3515625,
+      "regret": 2.237897183012013,
+      "avg_active": 8.0
+    },
+    "mqb(lam=1)": {
+      "global_vio": 0.071533203125,
+      "seq_vio_mean": 2.8232421875,
+      "seq_vio_p95": 4.84375,
+      "regret": 2.144770170133346,
+      "avg_active": 8.0
+    },
+    "mqb(lam=.3)": {
+      "global_vio": 0.2271728515625,
+      "seq_vio_mean": 6.7513427734375,
+      "seq_vio_p95": 7.0,
+      "regret": 0.014828516927460456,
+      "avg_active": 8.0
+    },
+    "cb(default)": {
+      "global_vio": 0.1195068359375,
+      "seq_vio_mean": 1.2484130859375,
+      "seq_vio_p95": 1.53125,
+      "regret": 2.0379329456124413,
+      "avg_active": 8.0
+    },
+    "cdb(eta=.05)": {
+      "global_vio": 0.163330078125,
+      "seq_vio_mean": 1.322509765625,
+      "seq_vio_p95": 1.71875,
+      "regret": 0.4149664860854383,
+      "avg_active": 8.0
+    }
+  },
+  "frontiers": {
+    "oracle": [
+      {
+        "param": 1.0,
+        "global_vio": 0.06884765625,
+        "seq_vio_mean": 1.402587890625,
+        "seq_vio_p95": 2.40625,
+        "regret": 1.0581337207308508,
+        "avg_active": 8.0
+      },
+      {
+        "param": 1.25,
+        "global_vio": 0.0865478515625,
+        "seq_vio_mean": 1.1732177734375,
+        "seq_vio_p95": 2.0390625,
+        "regret": 0.8096587748494297,
+        "avg_active": 8.0
+      },
+      {
+        "param": 1.5,
+        "global_vio": 0.1300048828125,
+        "seq_vio_mean": 1.0740966796875,
+        "seq_vio_p95": 1.75,
+        "regret": 0.6209495075033065,
+        "avg_active": 8.0
+      },
+      {
+        "param": 2.0,
+        "global_vio": 0.14990234375,
+        "seq_vio_mean": 1.2286376953125,
+        "seq_vio_p95": 1.59375,
+        "regret": 0.37027584236619937,
+        "avg_active": 8.0
+      },
+      {
+        "param": 3.0,
+        "global_vio": 0.2174072265625,
+        "seq_vio_mean": 2.039794921875,
+        "seq_vio_p95": 2.125,
+        "regret": 0.15627239981791696,
+        "avg_active": 8.0
+      },
+      {
+        "param": 4.0,
+        "global_vio": 0.2354736328125,
+        "seq_vio_mean": 3.0072021484375,
+        "seq_vio_p95": 3.03125,
+        "regret": 0.07432460821189935,
+        "avg_active": 8.0
+      }
+    ],
+    "mqb": [
+      {
+        "param": 0.1,
+        "global_vio": 0.236572265625,
+        "seq_vio_mean": 6.8258056640625,
+        "seq_vio_p95": 7.0,
+        "regret": 0.0008193559036406839,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.2,
+        "global_vio": 0.2322998046875,
+        "seq_vio_mean": 6.7938232421875,
+        "seq_vio_p95": 7.0,
+        "regret": 0.004691409022491655,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.3,
+        "global_vio": 0.2271728515625,
+        "seq_vio_mean": 6.7513427734375,
+        "seq_vio_p95": 7.0,
+        "regret": 0.014828516927460456,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.5,
+        "global_vio": 0.2105712890625,
+        "seq_vio_mean": 6.6168212890625,
+        "seq_vio_p95": 7.0,
+        "regret": 0.07468258561799956,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.7,
+        "global_vio": 0.1827392578125,
+        "seq_vio_mean": 6.2882080078125,
+        "seq_vio_p95": 7.0,
+        "regret": 0.2551860610154453,
+        "avg_active": 8.0
+      },
+      {
+        "param": 1.0,
+        "global_vio": 0.071533203125,
+        "seq_vio_mean": 2.8232421875,
+        "seq_vio_p95": 4.84375,
+        "regret": 2.144770170133346,
+        "avg_active": 8.0
+      }
+    ],
+    "cb": [
+      {
+        "param": 0.05,
+        "global_vio": 0.1558837890625,
+        "seq_vio_mean": 1.5556640625,
+        "seq_vio_p95": 2.4296875,
+        "regret": 0.46842588604435953,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.1,
+        "global_vio": 0.1195068359375,
+        "seq_vio_mean": 1.2484130859375,
+        "seq_vio_p95": 1.53125,
+        "regret": 2.0379329456124413,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.2,
+        "global_vio": 0.2490234375,
+        "seq_vio_mean": 6.284912109375,
+        "seq_vio_p95": 6.59375,
+        "regret": 5.865682440604386,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.4,
+        "global_vio": 0.3021240234375,
+        "seq_vio_mean": 6.8297119140625,
+        "seq_vio_p95": 6.875,
+        "regret": 7.023861840755127,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.8,
+        "global_vio": 0.323486328125,
+        "seq_vio_mean": 6.91162109375,
+        "seq_vio_p95": 6.9375,
+        "regret": 7.2932171900379625,
+        "avg_active": 8.0
+      },
+      {
+        "param": 1.5,
+        "global_vio": 0.3341064453125,
+        "seq_vio_mean": 6.9390869140625,
+        "seq_vio_p95": 6.96875,
+        "regret": 7.376147288520297,
+        "avg_active": 8.0
+      }
+    ],
+    "cdb": [
+      {
+        "param": 0.01,
+        "global_vio": 0.16845703125,
+        "seq_vio_mean": 3.2052001953125,
+        "seq_vio_p95": 4.40625,
+        "regret": 0.1029923705127791,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.02,
+        "global_vio": 0.181884765625,
+        "seq_vio_mean": 2.215576171875,
+        "seq_vio_p95": 2.90625,
+        "regret": 0.1980492805265195,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.05,
+        "global_vio": 0.163330078125,
+        "seq_vio_mean": 1.322509765625,
+        "seq_vio_p95": 1.71875,
+        "regret": 0.4149664860854383,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.1,
+        "global_vio": 0.11962890625,
+        "seq_vio_mean": 0.8455810546875,
+        "seq_vio_p95": 1.0625,
+        "regret": 0.7128984204633095,
+        "avg_active": 8.0
+      },
+      {
+        "param": 0.2,
+        "global_vio": 0.0667724609375,
+        "seq_vio_mean": 0.453369140625,
+        "seq_vio_p95": 0.5625,
+        "regret": 1.3020410857970521,
+        "avg_active": 8.0
+      }
+    ]
+  }
+}
