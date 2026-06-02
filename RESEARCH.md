@@ -2,12 +2,11 @@
 
 ## Pipeline Status
 <!-- Update after every major action. Read this first on session recovery. -->
-- **Stage**: CONSOLIDATED — Phase 1 done, packaged (C1 method + C2 metric + report + figs)
-- **Active TODO**: transition to Phase 2 (real MoE) — pending user go-ahead
-- **Last action**: 2026-06-01 — C1 (Partial-QB, online-validated) + C2 (running-balance metric) + SVG figs + notes/phase1_report.md
-- **Next action**: Phase 2 — small real MoE (fixed top-k) on 4×GB200/8×H200 to test regret→loss (central hyp), C1 vs λ, C2 prefix-collapse→quality
-- **Blocked on**: PAUSED 2026-06-01 — user reviewing notes/phase1_report.md; resume by choosing
-  "scope Phase 2" / "real-score bridge" / "dynamic-k probe (P4)"
+- **Stage**: PHASE 2 — framework: **nanochat fork + ScatterMoE kernels** (recipes cherry-picked from OLMo-core/TorchTitan); design agreed, setup next
+- **Active TODO**: P6a setup — fork nanochat, add a ScatterMoE MoE block + fully-owned router, tiny smoke train. Full spec: `notes/phase2_spec.md`.
+- **Last action**: 2026-06-02 — wrote **`notes/phase2_spec.md`** (Phase-2 engineering spec) after framework **pivot** to nanochat (harness) + ScatterMoE (dropless Triton experts; external router ⇒ ideal for LB research) + borrowed loss-free/shared-expert/seq-granularity/MaxVio recipes
+- **Next action**: stand up nanochat + scattermoe on **4×GB200** (straight to Blackwell); first gate = ScatterMoE Triton on sm_100 else fallback backend; build MoE block + instrumented router (scores→regret, load→MaxVio)
+- **Blocked on**: environment setup needs go-ahead (clone nanochat + pip scattermoe + deps on 4×GB200) — write-start, awaiting user
 
 ## Supervision Policy
 <!-- Optional. If omitted, current confirmation-first behavior remains unchanged. -->
@@ -106,8 +105,12 @@ CONSOLIDATED — Phase 1 complete & packaged; ready for Phase 2.
 - [x] Plots (dependency-free SVG) + Phase-1 report ✓ (plot_svg.py, notes/phase1_report.md)
 - [ ] P4: (optional) dynamic-k vs fixed-k compute-allocation probe on synthetic scores
 - [ ] P5: (optional Phase-2 bridge) capture real router scores from open MoE (OLMoE/Qwen-MoE)
-- [ ] P6: (Phase 2) small real MoE training (FIXED top-k) on 4×GB200/8×H200 —
-      test (a) central hyp regret→loss, (b) C1 Partial-QB vs λ-MQB, (c) C2 prefix-collapse→quality
+- [ ] P6: (Phase 2) small real MoE training (FIXED top-k) on 4×GB200/8×H200 — **framework: nanochat fork + ScatterMoE**
+  - [ ] P6a: fork nanochat; MoE block = owned Router + ScatterMoE `MLP`/`ParallelExperts` (dropless); optional shared FFN; MoE every P-th layer. Tiny `debug` smoke train on 4×GB200 — first gate = ScatterMoE Triton on sm_100, else `_grouped_mm`/`bmm` fallback backend.
+  - [ ] P6b: instrument the router — per-batch scores → regret (vs free top-k); load counts → MaxVio (batch + windowed/seq for C2). Cheap forward hooks.
+  - [ ] P6c: balancers as pluggable router-bias modules (shared interface: scores+state → pre-topk bias [+ optional aux loss]): loss-free `bias_gamma`, QB, Partial-QB, λ-MQB, MQB(hist-EMA), CB, CDB, aux-loss+z-loss baseline.
+  - [ ] P6d: experiments — Exp1 central hyp regret→loss [FIRST, cheapest gate], Exp2 C1 Partial-QB vs λ-MQB, Exp3 C2 running(MQB) vs aggregate(CDB) at batch-vs-seq granularity, Exp4 shared-expert ablation (on-vs-off, matched active params/token).
+  - borrow recipes (not code) from OLMo-core/TorchTitan: loss-free update+init, shared-expert wiring, z-loss, sigmoid-gate+topk-norm, seq-granularity lb, MaxVio defn. Experts→AdamW (nanochat Muon is 2D-only). At this scale FSDP suffices; EP only if scaled later.
 
 ## Blocked
 
@@ -214,6 +217,44 @@ CONSOLIDATED — Phase 1 complete & packaged; ready for Phase 2.
     `phase1/generate_figs.py` → `phase1/results/figs/*.svg`.
   - **Report**: `notes/phase1_report.md` (polished synthesis w/ embedded figures + C1/C2 framing).
 - 2026-06-01 — Compute confirmed for Phase 2: user server **4×GB200 or 8×H200**. (saved to memory)
+- 2026-06-02 — **FRAMEWORK EXPLORATION + DECISION: OLMo-core.** Evaluated against user criteria
+  (1: up-to-date techniques built-in, 2: lightweight/fast like nanochat, 3: broadly used) + a 4th
+  decisive criterion for *this* project: router must be cheap to subclass for ~7 custom balancers
+  and to capture per-batch scores for regret. Landscape:
+  - **OLMo-core (CHOSEN):** `MoERouter` base + abstract `get_expert_logits` (clean subclass hook);
+    `bias_gamma`=DeepSeek loss-free, `shared_mlp`=shared experts, aux-loss, z-loss,
+    `lb_loss_granularity` local-batch *or sequence* (maps to C2), dropless grouped-GEMM, EP; logs
+    load-imbalance (≈MaxVio). Reproducible OLMoE recipe ⇒ citable. One codebase: tiny config for
+    cheap regret→loss probe, scale same code on GB200/H200. `MoEConfig(num_experts, hidden_size,
+    router, shared_mlp=Optional[FeedForwardConfig], lb_loss_weight, z_loss_weight)`.
+  - TorchTitan: PyTorch-official, scales best on GB200/H200, MXFP8, DeepSeek-V3/Llama4 MoE
+    (shared+loss-free); rejected for now — router entangled w/ DTensor/EP/grouped_mm ⇒ harder to
+    inject exotic per-seq balancers + capture scores. (Fallback if scale/standardization dominates.)
+  - nanoMoE/nanochat-MoE: max-hackable single-file, but aux+z-loss only (build loss-free+shared
+    yourself), single-node, not serious-results. (Fallback for ultra-fast iteration only.)
+- 2026-06-02 — **PIVOT (user): build on nanochat + ScatterMoE instead of adopting OLMo-core wholesale.**
+  Rationale: for LB research the router *is* the object of study, and ScatterMoE's router is **external** —
+  you pass top-k weights+idxs into `scattermoe.mlp.MLP(input,hidden,act,num_experts,top_k)` (`Y=mlp(X,
+  k_weights,k_idxs)`); it only does the fast dropless grouped-GEMM (Triton `scatter2scatter`, ~700 LOC,
+  torch.compile-able, FSDP-ok). So we OWN 100% of the router/balancer and get fast experts free, inside
+  nanochat's hackable single-node harness (tokenizer/data/train-loop/eval/`--depth` dial). Borrow *recipes*
+  (not the codebase) from OLMo-core/TorchTitan: loss-free bias update+init, shared-expert (`shared_mlp`),
+  z-loss, sigmoid-gate, seq-granularity lb, MaxVio metric. Notes:
+  • ScatterMoE is kernel-layer only — no EP/multi-node infra; pure-FSDP is suboptimal for *big* MoE but
+    OUR models are small ⇒ FSDP fine, EP unnecessary (revisit only if scaling credible runs).
+  • Risks to clear in smoke test: ScatterMoE Triton on Blackwell/sm_100 (**straight to 4×GB200 per
+    user — no H200 stage**; mitigate w/ recent Triton+nightly + a `_grouped_mm`/`bmm` fallback backend
+    behind a switch, gated at P6a); nanochat Muon optimizer is 2D-only ⇒ put 3D expert weights on AdamW;
+    nanochat `--depth` auto-HPs assume dense param/flop ratio ⇒ set MoE HPs explicitly. Dropless = no
+    capacity confound (clean regret).
+  • Used-in-anger check: ScatterMoE backs JetMoE (real model) ⇒ not a toy kernel.
+- 2026-06-02 — **DECISIONS (user):** (1) shared expert **default OFF but must be ablated** (added as
+  Exp 4, shared on-vs-off at matched active params/token); (2) go **straight to 4×GB200** (no H200
+  de-risk stage) ⇒ ScatterMoE-Blackwell becomes the first P6a gate w/ fallback backend.
+- 2026-06-02 — **SPEC written: `notes/phase2_spec.md`** — full Phase-2 engineering spec: stack
+  rationale, repo layout (`moe/` package), MoEBlock/Router design, Balancer interface + 8 methods,
+  regret/MaxVio instrumentation, optimizer param groups, 4×GB200/FSDP/kernel-fallback, config tiers
+  (debug/small/main), 4 experiments + matched-X protocol, P6a–d milestones w/ acceptance criteria.
 
 ## History
 
